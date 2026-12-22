@@ -16,10 +16,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Setup JDK 17
+      - name: Setup Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -28,8 +28,10 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install SDK
+      - name: Install Android SDK Components
         run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools"
           sdkmanager "platforms;android-35"
           sdkmanager "build-tools;35.0.0"
 
@@ -38,14 +40,7 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Check project files
-        run: |
-          ls -la
-          test -f settings.gradle.kts
-          test -f app/build.gradle.kts
-          test -f app/src/main/AndroidManifest.xml
-
-      - name: Build APK
+      - name: Build VIBRA APK
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
       - name: Upload APK
